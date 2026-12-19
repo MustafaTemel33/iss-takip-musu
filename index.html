@@ -88,7 +88,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#070E1A] text-slate-200 selection:bg-sky-400/20 selection:text-sky-300">
 
-    <!-- Toast Notification Container (No alert() used) -->
+    <!-- Toast Notification Container -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] text-sm text-slate-100 shadow-2xl transition-all duration-300">
         <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
         <span id="toast-msg">Bildirim</span>
@@ -97,9 +97,7 @@
     <!-- 1. TOP MISSION CONTROL HEADER -->
     <header class="sticky top-0 z-30 bg-[#070E1A]/95 backdrop-blur-md border-b border-[#1E3A5F] px-4 py-3">
         <div class="max-w-[1600px] mx-auto flex flex-col gap-3">
-            <!-- Top Row: Title + Status + Clocks + Controls -->
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <!-- Brand & Title -->
                 <div class="flex items-center gap-3">
                     <div id="brand-emblem" class="w-10 h-10 rounded-xl bg-[#0F1C2E] border border-[#38bdf8]/40 flex items-center justify-center shadow-[0_0_15px_rgba(56,189,248,0.18)] shrink-0 transition-colors">
                         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -114,7 +112,6 @@
                             <h1 class="text-sm sm:text-base lg:text-lg font-bold tracking-tight text-white">
                                 Çoklu Uydu Canlı Telemetri ve 3B Yörünge Takip İstasyonu
                             </h1>
-                            <!-- Live Source Status Badge -->
                             <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
                                 <span id="status-ping" class="relative flex h-2 w-2">
                                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -129,9 +126,7 @@
                     </div>
                 </div>
 
-                <!-- Clocks & Control Bar -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <!-- Digital Clocks -->
                     <div class="hidden xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] font-mono text-xs tabular-nums">
                         <div>
                             <span class="text-slate-400 mr-1">UTC</span>
@@ -144,7 +139,6 @@
                         </div>
                     </div>
 
-                    <!-- Mode Toggle -->
                     <div class="inline-flex rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-0.5 text-xs font-medium">
                         <button id="btn-mode-live" onclick="setMode('live')" class="px-2.5 py-1.5 rounded-lg transition-all bg-sky-400/20 text-sky-300 border border-sky-400/40">
                             Canlı API
@@ -154,7 +148,6 @@
                         </button>
                     </div>
 
-                    <!-- Interval Selector -->
                     <select id="interval-select" onchange="changeInterval(this.value)" title="Güncelleme Aralığı" class="px-2.5 py-1.5 rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400">
                         <option value="3">3 sn</option>
                         <option value="5" selected>5 sn</option>
@@ -162,19 +155,16 @@
                         <option value="60">60 sn</option>
                     </select>
 
-                    <!-- Pause / Resume -->
                     <button id="btn-pause" onclick="togglePause()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F1C2E] hover:bg-[#162942] border border-[#1E3A5F] text-xs font-medium text-slate-200 transition-colors">
                         <span id="pause-icon">⏸</span>
                         <span id="pause-label">Duraklat</span>
                     </button>
 
-                    <!-- Clear Trail -->
                     <button onclick="clearTrail()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F1C2E] hover:bg-rose-500/15 border border-[#1E3A5F] hover:border-rose-500/50 text-xs font-medium text-slate-200 hover:text-rose-400 transition-colors">
                         <span>✕</span>
                         <span class="hidden sm:inline">İzi Temizle</span>
                     </button>
 
-                    <!-- Export CSV -->
                     <button onclick="downloadCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/50 text-xs font-semibold text-sky-300 transition-colors">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
@@ -238,35 +228,30 @@
 
         <!-- 2. LIVE TELEMETRY KPI BAR (6 CARDS) -->
         <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-            <!-- Enlem -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Enlem (Latitude)</div>
                 <div id="kpi-lat" class="mt-1 text-xl font-mono font-bold tabular-nums" style="color: var(--sat-accent);">--.--°</div>
                 <div id="kpi-lat-dir" class="text-[11px] text-slate-400 mt-0.5">Veri bekleniyor...</div>
             </div>
 
-            <!-- Boylam -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Boylam (Longitude)</div>
                 <div id="kpi-lon" class="mt-1 text-xl font-mono font-bold tabular-nums" style="color: var(--sat-accent);">--.--°</div>
                 <div id="kpi-lon-dir" class="text-[11px] text-slate-400 mt-0.5">Veri bekleniyor...</div>
             </div>
 
-            <!-- İrtifa -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">İrtifa (Altitude)</div>
                 <div id="kpi-alt" class="mt-1 text-xl font-mono font-bold text-[#FFD166] tabular-nums">---.- <span class="text-xs font-normal text-slate-400">km</span></div>
                 <div id="kpi-orbit-class" class="text-[11px] text-slate-400 mt-0.5 truncate">Alçak Dünya Yörüngesi</div>
             </div>
 
-            <!-- Yörünge Hızı -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Yörünge Hızı</div>
                 <div id="kpi-vel" class="mt-1 text-xl font-mono font-bold text-white tabular-nums">----- <span class="text-xs font-normal text-slate-400">km/sa</span></div>
                 <div id="kpi-vel-kms" class="text-[11px] text-slate-400 mt-0.5 font-mono tabular-nums">~7.66 km/sn</div>
             </div>
 
-            <!-- Konya'ya Uzaklık -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Konya'ya Uzaklık</span>
@@ -276,7 +261,6 @@
                 <div class="text-[11px] text-slate-400 mt-0.5">3B Eğik Mesafe • 37.87°K</div>
             </div>
 
-            <!-- Aydınlanma / Veri Sayısı -->
             <div class="rounded-xl bg-[#0F1C2E] border border-[#1E3A5F] p-3 panel-glow">
                 <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Aydınlanma / Veri</div>
                 <div id="kpi-vis" class="mt-1 text-base sm:text-lg font-semibold text-white truncate">--</div>
@@ -291,7 +275,6 @@
 
             <!-- LEFT PANEL: INTERACTIVE 3D EARTH & SATELLITE GLOBE -->
             <div class="lg:col-span-7 rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] panel-glow flex flex-col overflow-hidden min-h-[450px] lg:min-h-[540px]">
-                <!-- Panel Header -->
                 <div class="px-4 py-2.5 border-b border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2 bg-[#0B1626]/80">
                     <div class="flex items-center gap-2">
                         <span id="globe-title-dot" class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
@@ -304,9 +287,7 @@
                     </div>
                 </div>
 
-                <!-- 3D Canvas Viewport -->
                 <div id="globe-container" class="relative flex-1 w-full bg-[#070E1A]">
-                    <!-- Quick Camera Buttons Overlay -->
                     <div class="absolute top-3 left-3 z-10 flex flex-wrap gap-1.5">
                         <button onclick="focusOnSatellite()" class="px-2.5 py-1.5 rounded-lg bg-[#0F1C2E]/85 hover:bg-[#162942] border border-[#1E3A5F] hover:border-amber-400/60 text-[11px] font-medium text-amber-300 backdrop-blur-sm transition-colors">
                             Uyduya Odaklan
@@ -319,12 +300,10 @@
                         </button>
                     </div>
 
-                    <!-- Bottom Hint -->
                     <div class="absolute bottom-3 left-3 z-10 pointer-events-none px-2.5 py-1 rounded-lg bg-[#070E1A]/80 border border-[#1E3A5F]/60 text-[10px] font-mono text-slate-400">
                         Sürükle: Döndür • İki Parmak / Tekerlek: Yakınlaştır
                     </div>
 
-                    <!-- Floating Mobile & Desktop Zoom Controls -->
                     <div class="absolute bottom-3 right-3 z-10 flex flex-col gap-1.5">
                         <button onclick="zoomCamera(-2.0)" aria-label="Yakınlaştır" title="Yakınlaştır" class="w-9 h-9 rounded-xl bg-[#0F1C2E]/90 hover:bg-[#162942] active:scale-95 border border-[#1E3A5F] hover:border-sky-400/60 text-lg font-mono font-bold text-sky-300 backdrop-blur-sm flex items-center justify-center shadow-lg transition-all">
                             +
@@ -338,7 +317,6 @@
 
             <!-- RIGHT PANEL: LIVE TIME-LATITUDE CHART (CANVAS 2D) + ORBIT INFO -->
             <div class="lg:col-span-5 flex flex-col gap-4">
-                <!-- Live Time - Latitude Canvas 2D Chart -->
                 <div class="flex-1 rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-4 panel-glow flex flex-col min-h-[300px]">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h2 class="text-sm font-semibold text-white flex items-center gap-2">
@@ -352,7 +330,6 @@
                     </div>
                 </div>
 
-                <!-- Selected Satellite Orbital Profile Card -->
                 <div class="rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-4 panel-glow">
                     <div class="flex items-center justify-between mb-2.5">
                         <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-300">Seçili Uydu Yörünge Profili</h3>
@@ -415,7 +392,7 @@
 
     <script>
         /* =====================================================================
-1. SATELLITE CATALOG & GLOBAL STATE
+           1. SATELLITE CATALOG & GLOBAL STATE
         ===================================================================== */
         const KONYA_LAT = 37.87;
         const KONYA_LON = 32.48;
@@ -501,23 +478,21 @@
         };
 
         let activeSatKey = "iss";
-        let mode = "live"; // "live" | "sim"
+        let mode = "live";
         let isPaused = false;
         let intervalSec = 5;
         let fetchTimer = null;
         let autoRotate = true;
         let logOpen = true;
 
-        // Live TLE cache per NORAD ID: { [norad]: { satrec, fetchedAt } }
         const tleCache = {};
-        let records = []; // Telemetry records for currently selected satellite
+        let records = [];
 
-        // Simulation clock state
         let simElapsedMin = 0;
         let simBaseTime = new Date();
 
         /* =====================================================================
-2. UTILITIES: 3D SLANT RANGE TO KONYA, TOAST, CLOCKS, STATUS BADGE
+           2. UTILITIES: 3D SLANT RANGE TO KONYA, TOAST, CLOCKS, STATUS BADGE
         ===================================================================== */
         function computeSlantRangeKm(satLat, satLon, satAltKm, obsLat, obsLon) {
             const toRad = d => d * Math.PI / 180;
@@ -567,7 +542,6 @@
                 badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/40";
                 ping.innerHTML = `<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-300 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-amber-300"></span>`;
             } else {
-                // Analytical fallback
                 badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/40";
                 ping.innerHTML = `<span class="relative inline-flex rounded-full h-2 w-2 bg-sky-300"></span>`;
             }
@@ -583,14 +557,14 @@
         }
 
         /* =====================================================================
-3. THREE.JS 3D EARTH, SATELLITE MODEL & GEO BEAM
+           3. THREE.JS 3D EARTH & 4 CUSTOM SATELLITE MODELS
         ===================================================================== */
-        let scene, camera, renderer, globeGroup, satGroup, satBeaconMat, trailLine, geoBeamLine, geoRingLine;
+        let scene, camera, renderer, globeGroup, satGroup, trailLine, geoBeamLine, geoRingLine;
+        const satModels = {};
         const GLOBE_RADIUS = 5.0;
         const trailPoints3D = [];
         let konyaPos3D = new THREE.Vector3();
 
-        // Spherical Camera State
         let camTheta = 0.55;
         let camPhi = 1.15;
         let camRadius = 13.5;
@@ -611,45 +585,191 @@
             return new THREE.Vector3(x, y, z);
         }
 
-        function buildSatelliteModel() {
-            const group = new THREE.Group();
-
-            // Central spacecraft bus
-            const bodyMat = new THREE.MeshStandardMaterial({
-                color: 0xE2E8F0, metalness: 0.65, roughness: 0.3
+        // --- MODEL 1: ISS (Long truss, habitation modules, 8 golden solar wings) ---
+        function buildISSModel() {
+            const g = new THREE.Group();
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, metalness: 0.7, roughness: 0.28 });
+            const trussMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, metalness: 0.75, roughness: 0.35 });
+            const solarMat = new THREE.MeshStandardMaterial({
+                color: 0xFFD166, emissive: 0xB45309, emissiveIntensity: 0.35, metalness: 0.55, roughness: 0.25
             });
-            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.44, 12), bodyMat);
-            group.add(body);
+            const radMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.4, roughness: 0.4 });
 
-            // Truss
-            const trussMat = new THREE.MeshStandardMaterial({
-                color: 0x94A3B8, metalness: 0.7, roughness: 0.3
+            // Main Truss
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.055, 0.055), trussMat));
+
+            // Habitation Modules (Central spine + cross lab)
+            const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 12), metalMat);
+            spine.rotation.x = Math.PI / 2;
+            g.add(spine);
+
+            const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.38, 12), metalMat);
+            lab.rotation.z = Math.PI / 2;
+            lab.position.set(0, 0, 0.08);
+            g.add(lab);
+
+            // 8 Solar Array Wings (4 pairs)
+            const wingGeo = new THREE.BoxGeometry(0.22, 0.015, 0.62);
+            [-0.64, -0.40, 0.40, 0.64].forEach(xPos => {
+                const p = new THREE.Mesh(wingGeo, solarMat);
+                p.position.set(xPos, 0, 0);
+                g.add(p);
             });
-            const truss = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.05, 0.05), trussMat);
-            group.add(truss);
 
-            // Solar Panels
+            // Radiators
+            const radGeo = new THREE.BoxGeometry(0.14, 0.28, 0.015);
+            [-0.22, 0.22].forEach(xPos => {
+                const r = new THREE.Mesh(radGeo, radMat);
+                r.position.set(xPos, -0.16, -0.05);
+                g.add(r);
+            });
+
+            // Cyan Beacon
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            beacon.position.set(0, 0.22, 0);
+            g.add(beacon);
+
+            return g;
+        }
+
+        // --- MODEL 2: İMECE (Hexagonal EO bus, nadir optical telescope on +Z, 3 angled solar panels) ---
+        function buildImeceModel() {
+            const g = new THREE.Group();
+            const busMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.3 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xF59E0B, metalness: 0.8, roughness: 0.25 });
+            const lensMat = new THREE.MeshStandardMaterial({ color: 0x0EA5E9, emissive: 0x0369A1, emissiveIntensity: 0.6, metalness: 0.9, roughness: 0.1 });
             const panelMat = new THREE.MeshStandardMaterial({
-                color: 0xFFD166,
-                emissive: 0xB45309,
-                emissiveIntensity: 0.35,
-                metalness: 0.5,
-                roughness: 0.25
-            });
-            const panelGeo = new THREE.BoxGeometry(0.26, 0.02, 0.58);
-            [-0.48, -0.20, 0.20, 0.48].forEach(xPos => {
-                const panel = new THREE.Mesh(panelGeo, panelMat);
-                panel.position.set(xPos, 0, 0);
-                group.add(panel);
+                color: 0x0F766E, emissive: 0x064E3B, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.25
             });
 
-            // Glowing Accent Beacon
-            satBeaconMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), satBeaconMat);
-            beacon.position.set(0, 0.28, 0);
-            group.add(beacon);
+            // Hexagonal Spacecraft Bus
+            const bus = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 6), busMat);
+            bus.rotation.x = Math.PI / 2;
+            g.add(bus);
 
-            return group;
+            // Gold Thermal Ring
+            const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.08, 6), goldMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(0, 0, -0.12);
+            g.add(ring);
+
+            // Nadir-pointing Electro-Optical Telescope (+Z faces Earth)
+            const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 16), busMat);
+            barrel.rotation.x = Math.PI / 2;
+            barrel.position.set(0, 0, 0.28);
+            g.add(barrel);
+
+            const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 16), lensMat);
+            lens.rotation.x = Math.PI / 2;
+            lens.position.set(0, 0, 0.39);
+            g.add(lens);
+
+            // 3 Body-mounted Angled Solar Panels
+            const pGeo = new THREE.BoxGeometry(0.52, 0.02, 0.36);
+            [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].forEach(angle => {
+                const pivot = new THREE.Group();
+                pivot.rotation.z = angle;
+                const panel = new THREE.Mesh(pGeo, panelMat);
+                panel.position.set(0.42, 0, -0.04);
+                panel.rotation.y = 0.22;
+                pivot.add(panel);
+                g.add(pivot);
+            });
+
+            // Emerald Beacon
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+            beacon.position.set(0, 0, -0.30);
+            g.add(beacon);
+
+            return g;
+        }
+
+        // --- MODEL 3: Göktürk-2 (Gold MLI cubic bus, nadir camera on +Z, twin solar wings) ---
+        function buildGokturk2Model() {
+            const g = new THREE.Group();
+            const mliGoldMat = new THREE.MeshStandardMaterial({
+                color: 0xFBBF24, emissive: 0x92400E, emissiveIntensity: 0.25, metalness: 0.85, roughness: 0.28
+            });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, metalness: 0.7, roughness: 0.3 });
+            const solarMat = new THREE.MeshStandardMaterial({
+                color: 0x1D4ED8, emissive: 0x1E3A8A, emissiveIntensity: 0.45, metalness: 0.65, roughness: 0.2
+            });
+
+            // Cubic Gold MLI Bus
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.40), mliGoldMat));
+
+            // Nadir Camera Baffle (+Z faces Earth)
+            const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.18, 14), darkMat);
+            cam.rotation.x = Math.PI / 2;
+            cam.position.set(0, 0, 0.26);
+            g.add(cam);
+
+            // Twin Deployable Solar Wings
+            const wingGeo = new THREE.BoxGeometry(0.58, 0.02, 0.30);
+            [-0.52, 0.52].forEach(xPos => {
+                const wing = new THREE.Mesh(wingGeo, solarMat);
+                wing.position.set(xPos, 0, 0);
+                g.add(wing);
+            });
+
+            // Strut
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.03, 0.03), darkMat));
+
+            // Amber Beacon
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+            beacon.position.set(0, 0.26, 0);
+            g.add(beacon);
+
+            return g;
+        }
+
+        // --- MODEL 4: Türksat 6A (Large GEO comms bus, extra-long solar wings, twin parabolic dishes on +Z) ---
+        function buildTurksat6AModel() {
+            const g = new THREE.Group();
+            const busMat = new THREE.MeshStandardMaterial({
+                color: 0xD97706, emissive: 0x78350F, emissiveIntensity: 0.25, metalness: 0.8, roughness: 0.3
+            });
+            const dishMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, metalness: 0.35, roughness: 0.35, side: THREE.DoubleSide });
+            const solarMat = new THREE.MeshStandardMaterial({
+                color: 0x2563EB, emissive: 0x1E3A8A, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.22
+            });
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, metalness: 0.7, roughness: 0.3 });
+
+            // Central Communications Bus
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.56, 0.52), busMat));
+
+            // Extra-Long Twin Solar Arrays (Characteristic of GEO Comms Satellites)
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 0.04), frameMat));
+            const wingGeo = new THREE.BoxGeometry(0.95, 0.025, 0.38);
+            [-0.86, 0.86].forEach(xPos => {
+                const wing = new THREE.Mesh(wingGeo, solarMat);
+                wing.position.set(xPos, 0, 0);
+                g.add(wing);
+            });
+
+            // Twin Parabolic Reflector Dishes pointing toward Earth (+Z)
+            const dishGeo = new THREE.SphereGeometry(0.24, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42);
+            [-0.26, 0.26].forEach(yPos => {
+                const dish = new THREE.Mesh(dishGeo, dishMat);
+                dish.rotation.x = -Math.PI / 2;
+                dish.position.set(0, yPos, 0.34);
+                g.add(dish);
+            });
+
+            // Rose-Red Beacon
+            const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+            beacon.position.set(0, 0, -0.36);
+            g.add(beacon);
+
+            // Slightly larger scale so it remains crisp from GEO camera distance
+            g.scale.set(1.35, 1.35, 1.35);
+            return g;
+        }
+
+        function setActiveSatelliteModel(satKey) {
+            Object.keys(satModels).forEach(k => {
+                satModels[k].visible = (k === satKey);
+            });
         }
 
         function initThreeJS() {
@@ -666,9 +786,8 @@
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container.appendChild(renderer.domElement);
 
-            // Lights
-            scene.add(new THREE.AmbientLight(0x94A3B8, 0.9));
-            const sunLight = new THREE.DirectionalLight(0xFFFFFF, 1.35);
+            scene.add(new THREE.AmbientLight(0x94A3B8, 0.95));
+            const sunLight = new THREE.DirectionalLight(0xFFFFFF, 1.4);
             sunLight.position.set(16, 12, 16);
             scene.add(sunLight);
             const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
@@ -691,7 +810,7 @@
             globeGroup = new THREE.Group();
             scene.add(globeGroup);
 
-            // Dark Blue Ocean Sphere
+            // Earth Sphere
             globeGroup.add(new THREE.Mesh(
                 new THREE.SphereGeometry(GLOBE_RADIUS, 48, 36),
                 new THREE.MeshPhongMaterial({
@@ -702,7 +821,7 @@
                 })
             ));
 
-            // Lat/Lon Wireframe Grid
+            // Lat/Lon Grid
             globeGroup.add(new THREE.Mesh(
                 new THREE.SphereGeometry(GLOBE_RADIUS + 0.015, 24, 18),
                 new THREE.MeshBasicMaterial({
@@ -741,7 +860,7 @@
             eqLine.computeLineDistances();
             globeGroup.add(eqLine);
 
-            // Subtle GEO Reference Ring (Visible only when Türksat 6A is active)
+            // GEO Reference Ring (Visible for Türksat 6A)
             const geoPts = [];
             const geoR = SATELLITES.turksat6a.visualRadius;
             for (let i = 0; i <= 128; i++) {
@@ -756,7 +875,7 @@
             geoRingLine.visible = false;
             globeGroup.add(geoRingLine);
 
-            // Konya Glowing Emerald Marker (37.87°N, 32.48°E)
+            // Konya Marker
             konyaPos3D = latLonToVector3(KONYA_LAT, KONYA_LON, GLOBE_RADIUS + 0.06);
             const konyaPin = new THREE.Mesh(
                 new THREE.SphereGeometry(0.11, 16, 16),
@@ -772,8 +891,15 @@
             konyaRing.position.copy(konyaPos3D);
             globeGroup.add(konyaRing);
 
-            // 3D Satellite Model
-            satGroup = buildSatelliteModel();
+            // 3D Satellite Container with 4 Dedicated Models
+            satGroup = new THREE.Group();
+            satModels.iss = buildISSModel();
+            satModels.imece = buildImeceModel();
+            satModels.gokturk2 = buildGokturk2Model();
+            satModels.turksat6a = buildTurksat6AModel();
+
+            Object.values(satModels).forEach(m => satGroup.add(m));
+            setActiveSatelliteModel(activeSatKey);
             satGroup.visible = false;
             globeGroup.add(satGroup);
 
@@ -784,7 +910,7 @@
             );
             globeGroup.add(trailLine);
 
-            // Dashed Line-of-Sight Beam for Türksat 6A (GEO) down to Konya
+            // Dashed Line-of-Sight Beam for Türksat 6A
             geoBeamLine = new THREE.Line(
                 new THREE.BufferGeometry(),
                 new THREE.LineDashedMaterial({ color: 0xf43f5e, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0.85 })
@@ -792,7 +918,7 @@
             geoBeamLine.visible = false;
             globeGroup.add(geoBeamLine);
 
-            // Mouse & Multi-Touch Orbit Controls (Persistent Auto-Rotation)
+            // Mouse & Multi-Touch Orbit Controls
             const dom = renderer.domElement;
             dom.addEventListener("mousedown", e => {
                 isDragging = true;
@@ -929,7 +1055,7 @@
         }
 
         /* =====================================================================
-4. LIVE TIME - LATITUDE CHART (PURE CANVAS 2D)
+           4. LIVE TIME - LATITUDE CHART (PURE CANVAS 2D)
         ===================================================================== */
         function drawLatChart() {
             const canvas = document.getElementById("latCanvas");
@@ -951,12 +1077,10 @@
             const plotW = w - pad.left - pad.right;
             const plotH = h - pad.top - pad.bottom;
 
-            // Clear background
             ctx.clearRect(0, 0, w, h);
 
             const yForLat = lat => pad.top + ((90 - lat) / 180) * plotH;
 
-            // Horizontal Grid Lines (-90, -60, -30, 0, 30, 60, 90)
             ctx.font = "10px 'JetBrains Mono', monospace";
             ctx.textAlign = "right";
             ctx.textBaseline = "middle";
@@ -982,7 +1106,6 @@
             });
             ctx.setLineDash([]);
 
-            // Satellite Inclination Guide Lines (if LEO/SSO)
             const incLimit = sat.inclination > 90 ? (180 - sat.inclination) : sat.inclination;
             if (incLimit > 5) {
                 [incLimit, -incLimit].forEach(val => {
@@ -998,7 +1121,6 @@
                 ctx.setLineDash([]);
             }
 
-            // Data Points (last 90 points)
             const data = records.slice(-90);
             if (data.length === 0) {
                 ctx.fillStyle = "#64748B";
@@ -1012,7 +1134,6 @@
                 ? pad.left + plotW / 2
                 : pad.left + (i / (data.length - 1)) * plotW;
 
-            // Subtle Area Fill
             ctx.beginPath();
             data.forEach((pt, i) => {
                 const x = xForIdx(i);
@@ -1028,7 +1149,6 @@
             ctx.fillStyle = sat.accent + "1E";
             ctx.fill();
 
-            // Main Curve Line
             ctx.beginPath();
             data.forEach((pt, i) => {
                 const x = xForIdx(i);
@@ -1040,7 +1160,6 @@
             ctx.lineWidth = 2.2;
             ctx.stroke();
 
-            // Latest Point Glowing Dot
             const latest = data[data.length - 1];
             const lx = xForIdx(data.length - 1);
             const ly = yForLat(latest.lat);
@@ -1052,7 +1171,6 @@
             ctx.strokeStyle = "#FFFFFF";
             ctx.stroke();
 
-            // X-Axis Time Labels (start, middle, end)
             ctx.fillStyle = "#94A3B8";
             ctx.font = "10px 'JetBrains Mono', monospace";
             ctx.textBaseline = "top";
@@ -1073,7 +1191,7 @@
         }
 
         /* =====================================================================
-5. DATA ACQUISITION (LIVE API, CELESTRAK SGP4, ANALYTICAL FALLBACK, SIM)
+           5. DATA ACQUISITION (LIVE API, CELESTRAK SGP4, ANALYTICAL FALLBACK, SIM)
         ===================================================================== */
         async function fetchTLEForSatellite(noradId) {
             const cached = tleCache[noradId];
@@ -1106,16 +1224,15 @@
             const gd = satellite.eciToGeodetic(pv.position, gmst);
             const lat = satellite.degreesLat(gd.latitude);
             const lon = satellite.degreesLong(gd.longitude);
-            const alt = gd.height; // km
+            const alt = gd.height;
             const velKms = Math.hypot(pv.velocity.x, pv.velocity.y, pv.velocity.z);
-            const vel = velKms * 3600; // km/h
+            const vel = velKms * 3600;
 
             const vis = estimateVisibility(lon, dateObj);
             return { lat, lon, alt, vel, vis, dateObj };
         }
 
         function estimateVisibility(lonDeg, dateObj) {
-            // Subsolar longitude approx: 180° - 15° * UTC_hours
             const utcHours = dateObj.getUTCHours() + dateObj.getUTCMinutes() / 60;
             const subsolarLon = ((180 - utcHours * 15) + 540) % 360 - 180;
             const diffRad = (lonDeg - subsolarLon) * Math.PI / 180;
@@ -1124,7 +1241,6 @@
 
         function generateAnalyticalPoint(sat, elapsedMinutes, dateObj) {
             if (sat.orbitShort === "GEO") {
-                // Türksat 6A at 42°E with subtle geosynchronous figure-8 analemma
                 const omega = (2 * Math.PI) / sat.periodMin;
                 const u = omega * elapsedMinutes;
                 const lat = 0.08 * Math.sin(u);
@@ -1134,14 +1250,13 @@
                 return { lat, lon, alt, vel, vis: estimateVisibility(lon, dateObj), dateObj };
             }
 
-            // Inclined circular LEO / SSO propagation
             const incRad = sat.inclination * Math.PI / 180;
             const omega = (2 * Math.PI) / sat.periodMin;
             const u = omega * elapsedMinutes;
 
             const latRad = Math.asin(Math.sin(incRad) * Math.sin(u));
             const lonOrbitRad = Math.atan2(Math.cos(incRad) * Math.sin(u), Math.cos(u));
-            const earthRotDeg = 0.25 * elapsedMinutes; // 15°/hr Earth rotation
+            const earthRotDeg = 0.25 * elapsedMinutes;
 
             let lonDeg = sat.startLon + (lonOrbitRad * 180 / Math.PI) - earthRotDeg;
             lonDeg = ((lonDeg + 540) % 360) - 180;
@@ -1156,7 +1271,6 @@
             if (isPaused) return;
             const sat = SATELLITES[activeSatKey];
 
-            // 1. Accelerated Simulation Mode
             if (mode === "sim") {
                 simElapsedMin += sat.simStepMin;
                 const simDate = new Date(simBaseTime.getTime() + simElapsedMin * 60000);
@@ -1166,7 +1280,6 @@
                 return;
             }
 
-            // 2. Live Mode: ISS via wheretheiss.at
             if (sat.id === "iss") {
                 try {
                     const controller = new AbortController();
@@ -1190,7 +1303,6 @@
                     console.warn("ISS API hatası, analitik yedeğe geçildi:", err);
                 }
             } else {
-                // 3. Live Mode: İMECE, Göktürk-2, Türksat 6A via CelesTrak TLE + SGP4
                 try {
                     if (typeof satellite === "undefined") throw new Error("satellite.js yüklenemedi");
                     const satrec = await fetchTLEForSatellite(sat.norad);
@@ -1203,7 +1315,6 @@
                 }
             }
 
-            // 4. Automatic Analytical Fallback (real-time clock)
             const now = new Date();
             const minutesToday = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
             setStatusBadge("ANALİTİK YEDEK", "fallback");
@@ -1221,7 +1332,6 @@
             const rec = { satName: sat.name, timeStr, fullTime, lat, lon, alt, vel, distKonya, vis };
             records.push(rec);
 
-            // 1. Update KPI Cards
             document.getElementById("kpi-lat").textContent = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? "K" : "G"}`;
             document.getElementById("kpi-lat-dir").textContent = lat >= 0 ? "Kuzey Yarımküre" : "Güney Yarımküre";
 
@@ -1238,7 +1348,6 @@
             document.getElementById("kpi-vis").textContent = vis;
             document.getElementById("kpi-count").textContent = records.length;
 
-            // 2. Update 3D Satellite Position, Trail & GEO Beam
             const pos3D = latLonToVector3(lat, lon, sat.visualRadius);
             satGroup.position.copy(pos3D);
             satGroup.lookAt(0, 0, 0);
@@ -1258,10 +1367,7 @@
                 geoBeamLine.visible = false;
             }
 
-            // 3. Redraw Canvas 2D Chart
             drawLatChart();
-
-            // 4. Update Log Table
             updateLogTable();
         }
 
@@ -1284,23 +1390,20 @@
         }
 
         /* =====================================================================
-6. SATELLITE SWITCHING & USER CONTROLS
+           6. SATELLITE SWITCHING & USER CONTROLS
         ===================================================================== */
         function selectSatellite(satKey) {
             if (!SATELLITES[satKey]) return;
             activeSatKey = satKey;
             const sat = SATELLITES[satKey];
 
-            // Update CSS accent variable
             document.documentElement.style.setProperty("--sat-accent", sat.accent);
 
-            // Update Selector Buttons
             Object.keys(SATELLITES).forEach(k => {
                 const btn = document.getElementById(`sat-btn-${k}`);
                 if (btn) btn.classList.toggle("sat-btn-active", k === satKey);
             });
 
-            // Update Header & Panel Titles
             document.getElementById("header-subtitle").textContent =
                 `${sat.fullName} • NORAD ${sat.norad} • ${sat.orbitClass}`;
             document.getElementById("globe-title").textContent =
@@ -1314,7 +1417,6 @@
                     ? `Boylam: 42°D | T ≈ 24 sa`
                     : `Eğim: ${sat.inclination}° | T ≈ ${sat.periodMin} dk`;
 
-            // Update Orbital Profile Card
             document.getElementById("profile-norad").textContent = `NORAD ${sat.norad}`;
             document.getElementById("profile-norad").style.color = sat.accent;
             document.getElementById("profile-desc").textContent = sat.desc;
@@ -1323,8 +1425,8 @@
                 sat.orbitShort === "GEO" ? "23s 56d" : `${sat.periodMin} dk`;
             document.getElementById("profile-inc").textContent = `${sat.inclination}°`;
 
-            // Update 3D Scene Colors, GEO Ring & Smooth Camera Zoom
-            if (satBeaconMat) satBeaconMat.color.setHex(sat.accentHex);
+            // Switch 3D Model, Trail Color & GEO Elements
+            setActiveSatelliteModel(satKey);
             if (trailLine) trailLine.material.color.setHex(sat.accentHex);
             if (geoRingLine) geoRingLine.visible = (sat.orbitShort === "GEO");
             if (geoBeamLine) geoBeamLine.visible = false;
@@ -1334,7 +1436,6 @@
                 focusCameraOnLatLon(18, 42.0);
             }
 
-            // Reset Trail & Fetch Immediately
             clearTrail(true);
             simElapsedMin = 0;
             simBaseTime = new Date();
@@ -1426,7 +1527,7 @@
         }
 
         /* =====================================================================
-7. INITIALIZATION
+           7. INITIALIZATION
         ===================================================================== */
         window.onload = function () {
             updateClocks();
@@ -1436,13 +1537,9 @@
             animate3D();
             drawLatChart();
 
-            // Start with ISS active
             fetchTelemetry();
             restartTimer();
         };
     </script>
 </body>
 </html>
-
-
-bu kodları hatırlamıyomusun
