@@ -270,11 +270,11 @@
             </div>
         </section>
 
-        <!-- 3. MAIN WORKSPACE: 3D GLOBE (LEFT) + LIVE CANVAS 2D CHART (RIGHT) -->
+        <!-- 3. MAIN WORKSPACE: 3D GLOBE (LEFT) + DUAL LIVE CHARTS & PROFILE (RIGHT) -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
             <!-- LEFT PANEL: INTERACTIVE 3D EARTH & SATELLITE GLOBE -->
-            <div class="lg:col-span-7 rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] panel-glow flex flex-col overflow-hidden min-h-[450px] lg:min-h-[540px]">
+            <div class="lg:col-span-7 rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] panel-glow flex flex-col overflow-hidden min-h-[460px] lg:min-h-[620px]">
                 <div class="px-4 py-2.5 border-b border-[#1E3A5F] flex flex-wrap items-center justify-between gap-2 bg-[#0B1626]/80">
                     <div class="flex items-center gap-2">
                         <span id="globe-title-dot" class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
@@ -315,27 +315,43 @@
                 </div>
             </div>
 
-            <!-- RIGHT PANEL: LIVE TIME-LATITUDE CHART (CANVAS 2D) + ORBIT INFO -->
+            <!-- RIGHT PANEL: CHART 1 (TIME-LAT) + CHART 2 (2D GROUND TRACK) + ORBIT PROFILE -->
             <div class="lg:col-span-5 flex flex-col gap-4">
-                <div class="flex-1 rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-4 panel-glow flex flex-col min-h-[300px]">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <!-- Chart 1: Live Time - Latitude -->
+                <div class="rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-3.5 panel-glow flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                         <h2 class="text-sm font-semibold text-white flex items-center gap-2">
                             <span id="chart-dot" class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
                             Canlı Zaman – Enlem Değişimi
                         </h2>
                         <span id="chart-meta" class="text-[11px] font-mono text-slate-400">Eğim: 51.6° | T ≈ 92.6 dk</span>
                     </div>
-                    <div id="lat-chart-wrapper" class="relative flex-1 w-full min-h-[230px] rounded-xl bg-[#070E1A]/70 border border-[#1E3A5F]/60 overflow-hidden">
+                    <div id="lat-chart-wrapper" class="relative w-full h-[185px] rounded-xl bg-[#070E1A]/70 border border-[#1E3A5F]/60 overflow-hidden">
                         <canvas id="latCanvas" class="block w-full h-full"></canvas>
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-4 panel-glow">
-                    <div class="flex items-center justify-between mb-2.5">
+                <!-- Chart 2: 2D Ground Track (Boylam - Enlem) -->
+                <div class="rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-3.5 panel-glow flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <span id="gt-dot" class="w-2.5 h-2.5 rounded-full bg-[#38bdf8]"></span>
+                            2B Yer İzi (Ground Track: Boylam – Enlem)
+                        </h2>
+                        <span class="text-[11px] font-mono text-slate-400">-180° / +180°</span>
+                    </div>
+                    <div id="gt-chart-wrapper" class="relative w-full h-[195px] rounded-xl bg-[#070E1A]/70 border border-[#1E3A5F]/60 overflow-hidden">
+                        <canvas id="groundTrackCanvas" class="block w-full h-full"></canvas>
+                    </div>
+                </div>
+
+                <!-- Selected Satellite Orbital Profile Card -->
+                <div class="rounded-2xl bg-[#0F1C2E] border border-[#1E3A5F] p-3.5 panel-glow">
+                    <div class="flex items-center justify-between mb-2">
                         <h3 class="text-xs uppercase tracking-wider font-semibold text-slate-300">Seçili Uydu Yörünge Profili</h3>
                         <span id="profile-norad" class="text-xs font-mono px-2 py-0.5 rounded-md bg-[#0B1626] border border-[#1E3A5F] text-sky-300">NORAD 25544</span>
                     </div>
-                    <p id="profile-desc" class="text-xs text-slate-300 leading-relaxed mb-3">
+                    <p id="profile-desc" class="text-xs text-slate-300 leading-relaxed mb-2.5">
                         Uluslararası Uzay İstasyonu, 51.6° yörünge eğimiyle günde yaklaşık 15.5 kez Dünya çevresinde döner.
                     </p>
                     <div class="grid grid-cols-3 gap-2 text-center font-mono">
@@ -585,7 +601,6 @@
             return new THREE.Vector3(x, y, z);
         }
 
-        // --- MODEL 1: ISS (Long truss, habitation modules, 8 golden solar wings) ---
         function buildISSModel() {
             const g = new THREE.Group();
             const metalMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, metalness: 0.7, roughness: 0.28 });
@@ -595,10 +610,8 @@
             });
             const radMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, metalness: 0.4, roughness: 0.4 });
 
-            // Main Truss
             g.add(new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.055, 0.055), trussMat));
 
-            // Habitation Modules (Central spine + cross lab)
             const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.62, 12), metalMat);
             spine.rotation.x = Math.PI / 2;
             g.add(spine);
@@ -608,7 +621,6 @@
             lab.position.set(0, 0, 0.08);
             g.add(lab);
 
-            // 8 Solar Array Wings (4 pairs)
             const wingGeo = new THREE.BoxGeometry(0.22, 0.015, 0.62);
             [-0.64, -0.40, 0.40, 0.64].forEach(xPos => {
                 const p = new THREE.Mesh(wingGeo, solarMat);
@@ -616,7 +628,6 @@
                 g.add(p);
             });
 
-            // Radiators
             const radGeo = new THREE.BoxGeometry(0.14, 0.28, 0.015);
             [-0.22, 0.22].forEach(xPos => {
                 const r = new THREE.Mesh(radGeo, radMat);
@@ -624,7 +635,6 @@
                 g.add(r);
             });
 
-            // Cyan Beacon
             const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
             beacon.position.set(0, 0.22, 0);
             g.add(beacon);
@@ -632,7 +642,6 @@
             return g;
         }
 
-        // --- MODEL 2: İMECE (Hexagonal EO bus, nadir optical telescope on +Z, 3 angled solar panels) ---
         function buildImeceModel() {
             const g = new THREE.Group();
             const busMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.3 });
@@ -642,18 +651,15 @@
                 color: 0x0F766E, emissive: 0x064E3B, emissiveIntensity: 0.45, metalness: 0.6, roughness: 0.25
             });
 
-            // Hexagonal Spacecraft Bus
             const bus = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.42, 6), busMat);
             bus.rotation.x = Math.PI / 2;
             g.add(bus);
 
-            // Gold Thermal Ring
             const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.08, 6), goldMat);
             ring.rotation.x = Math.PI / 2;
             ring.position.set(0, 0, -0.12);
             g.add(ring);
 
-            // Nadir-pointing Electro-Optical Telescope (+Z faces Earth)
             const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 16), busMat);
             barrel.rotation.x = Math.PI / 2;
             barrel.position.set(0, 0, 0.28);
@@ -664,7 +670,6 @@
             lens.position.set(0, 0, 0.39);
             g.add(lens);
 
-            // 3 Body-mounted Angled Solar Panels
             const pGeo = new THREE.BoxGeometry(0.52, 0.02, 0.36);
             [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].forEach(angle => {
                 const pivot = new THREE.Group();
@@ -676,7 +681,6 @@
                 g.add(pivot);
             });
 
-            // Emerald Beacon
             const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
             beacon.position.set(0, 0, -0.30);
             g.add(beacon);
@@ -684,7 +688,6 @@
             return g;
         }
 
-        // --- MODEL 3: Göktürk-2 (Gold MLI cubic bus, nadir camera on +Z, twin solar wings) ---
         function buildGokturk2Model() {
             const g = new THREE.Group();
             const mliGoldMat = new THREE.MeshStandardMaterial({
@@ -695,16 +698,13 @@
                 color: 0x1D4ED8, emissive: 0x1E3A8A, emissiveIntensity: 0.45, metalness: 0.65, roughness: 0.2
             });
 
-            // Cubic Gold MLI Bus
             g.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.40), mliGoldMat));
 
-            // Nadir Camera Baffle (+Z faces Earth)
             const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.18, 14), darkMat);
             cam.rotation.x = Math.PI / 2;
             cam.position.set(0, 0, 0.26);
             g.add(cam);
 
-            // Twin Deployable Solar Wings
             const wingGeo = new THREE.BoxGeometry(0.58, 0.02, 0.30);
             [-0.52, 0.52].forEach(xPos => {
                 const wing = new THREE.Mesh(wingGeo, solarMat);
@@ -712,10 +712,8 @@
                 g.add(wing);
             });
 
-            // Strut
             g.add(new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.03, 0.03), darkMat));
 
-            // Amber Beacon
             const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
             beacon.position.set(0, 0.26, 0);
             g.add(beacon);
@@ -723,7 +721,6 @@
             return g;
         }
 
-        // --- MODEL 4: Türksat 6A (Large GEO comms bus, extra-long solar wings, twin parabolic dishes on +Z) ---
         function buildTurksat6AModel() {
             const g = new THREE.Group();
             const busMat = new THREE.MeshStandardMaterial({
@@ -735,10 +732,8 @@
             });
             const frameMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, metalness: 0.7, roughness: 0.3 });
 
-            // Central Communications Bus
             g.add(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.56, 0.52), busMat));
 
-            // Extra-Long Twin Solar Arrays (Characteristic of GEO Comms Satellites)
             g.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.04, 0.04), frameMat));
             const wingGeo = new THREE.BoxGeometry(0.95, 0.025, 0.38);
             [-0.86, 0.86].forEach(xPos => {
@@ -747,7 +742,6 @@
                 g.add(wing);
             });
 
-            // Twin Parabolic Reflector Dishes pointing toward Earth (+Z)
             const dishGeo = new THREE.SphereGeometry(0.24, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42);
             [-0.26, 0.26].forEach(yPos => {
                 const dish = new THREE.Mesh(dishGeo, dishMat);
@@ -756,12 +750,10 @@
                 g.add(dish);
             });
 
-            // Rose-Red Beacon
             const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
             beacon.position.set(0, 0, -0.36);
             g.add(beacon);
 
-            // Slightly larger scale so it remains crisp from GEO camera distance
             g.scale.set(1.35, 1.35, 1.35);
             return g;
         }
@@ -794,7 +786,6 @@
             rimLight.position.set(-14, -6, -10);
             scene.add(rimLight);
 
-            // Starfield
             const starGeo = new THREE.BufferGeometry();
             const starCount = 800;
             const starPos = new Float32Array(starCount * 3);
@@ -810,7 +801,6 @@
             globeGroup = new THREE.Group();
             scene.add(globeGroup);
 
-            // Earth Sphere
             globeGroup.add(new THREE.Mesh(
                 new THREE.SphereGeometry(GLOBE_RADIUS, 48, 36),
                 new THREE.MeshPhongMaterial({
@@ -821,7 +811,6 @@
                 })
             ));
 
-            // Lat/Lon Grid
             globeGroup.add(new THREE.Mesh(
                 new THREE.SphereGeometry(GLOBE_RADIUS + 0.015, 24, 18),
                 new THREE.MeshBasicMaterial({
@@ -832,7 +821,6 @@
                 })
             ));
 
-            // Atmosphere Glow
             globeGroup.add(new THREE.Mesh(
                 new THREE.SphereGeometry(GLOBE_RADIUS * 1.045, 48, 36),
                 new THREE.MeshBasicMaterial({
@@ -843,7 +831,6 @@
                 })
             ));
 
-            // Dashed Yellow Equator Ring
             const eqPoints = [];
             for (let i = 0; i <= 128; i++) {
                 const a = (i / 128) * Math.PI * 2;
@@ -860,7 +847,6 @@
             eqLine.computeLineDistances();
             globeGroup.add(eqLine);
 
-            // GEO Reference Ring (Visible for Türksat 6A)
             const geoPts = [];
             const geoR = SATELLITES.turksat6a.visualRadius;
             for (let i = 0; i <= 128; i++) {
@@ -875,7 +861,6 @@
             geoRingLine.visible = false;
             globeGroup.add(geoRingLine);
 
-            // Konya Marker
             konyaPos3D = latLonToVector3(KONYA_LAT, KONYA_LON, GLOBE_RADIUS + 0.06);
             const konyaPin = new THREE.Mesh(
                 new THREE.SphereGeometry(0.11, 16, 16),
@@ -891,7 +876,6 @@
             konyaRing.position.copy(konyaPos3D);
             globeGroup.add(konyaRing);
 
-            // 3D Satellite Container with 4 Dedicated Models
             satGroup = new THREE.Group();
             satModels.iss = buildISSModel();
             satModels.imece = buildImeceModel();
@@ -903,14 +887,12 @@
             satGroup.visible = false;
             globeGroup.add(satGroup);
 
-            // Orbital Trail Line
             trailLine = new THREE.Line(
                 new THREE.BufferGeometry(),
                 new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 })
             );
             globeGroup.add(trailLine);
 
-            // Dashed Line-of-Sight Beam for Türksat 6A
             geoBeamLine = new THREE.Line(
                 new THREE.BufferGeometry(),
                 new THREE.LineDashedMaterial({ color: 0xf43f5e, dashSize: 0.35, gapSize: 0.22, transparent: true, opacity: 0.85 })
@@ -918,7 +900,6 @@
             geoBeamLine.visible = false;
             globeGroup.add(geoBeamLine);
 
-            // Mouse & Multi-Touch Orbit Controls
             const dom = renderer.domElement;
             dom.addEventListener("mousedown", e => {
                 isDragging = true;
@@ -993,7 +974,7 @@
                     camera.updateProjectionMatrix();
                     renderer.setSize(nw, nh);
                 }
-                drawLatChart();
+                drawAllCharts();
             });
         }
 
@@ -1055,8 +1036,13 @@
         }
 
         /* =====================================================================
-           4. LIVE TIME - LATITUDE CHART (PURE CANVAS 2D)
+           4. DUAL LIVE CHARTS (TIME-LATITUDE + 2D GROUND TRACK)
         ===================================================================== */
+        function drawAllCharts() {
+            drawLatChart();
+            drawGroundTrackChart();
+        }
+
         function drawLatChart() {
             const canvas = document.getElementById("latCanvas");
             const wrapper = document.getElementById("lat-chart-wrapper");
@@ -1073,7 +1059,7 @@
             ctx.scale(dpr, dpr);
 
             const sat = SATELLITES[activeSatKey];
-            const pad = { top: 18, right: 16, bottom: 28, left: 42 };
+            const pad = { top: 14, right: 14, bottom: 24, left: 40 };
             const plotW = w - pad.left - pad.right;
             const plotH = h - pad.top - pad.bottom;
 
@@ -1164,7 +1150,7 @@
             const lx = xForIdx(data.length - 1);
             const ly = yForLat(latest.lat);
             ctx.beginPath();
-            ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+            ctx.arc(lx, ly, 4.2, 0, Math.PI * 2);
             ctx.fillStyle = sat.accent;
             ctx.fill();
             ctx.lineWidth = 1.5;
@@ -1174,7 +1160,7 @@
             ctx.fillStyle = "#94A3B8";
             ctx.font = "10px 'JetBrains Mono', monospace";
             ctx.textBaseline = "top";
-            const yLabel = pad.top + plotH + 8;
+            const yLabel = pad.top + plotH + 6;
 
             ctx.textAlign = "left";
             ctx.fillText(data[0].timeStr, pad.left, yLabel);
@@ -1188,6 +1174,131 @@
                 ctx.textAlign = "right";
                 ctx.fillText(latest.timeStr, pad.left + plotW, yLabel);
             }
+        }
+
+        function drawGroundTrackChart() {
+            const canvas = document.getElementById("groundTrackCanvas");
+            const wrapper = document.getElementById("gt-chart-wrapper");
+            if (!canvas || !wrapper) return;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            if (w <= 0 || h <= 0) return;
+
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            const ctx = canvas.getContext("2d");
+            ctx.scale(dpr, dpr);
+
+            const sat = SATELLITES[activeSatKey];
+            const pad = { top: 14, right: 14, bottom: 24, left: 40 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.clearRect(0, 0, w, h);
+
+            const xForLon = lon => pad.left + ((lon + 180) / 360) * plotW;
+            const yForLat = lat => pad.top + ((90 - lat) / 180) * plotH;
+
+            // Vertical Longitude Grid (-180 to 180)
+            ctx.font = "10px 'JetBrains Mono', monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            [-180, -120, -60, 0, 60, 120, 180].forEach(lon => {
+                const x = xForLon(lon);
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top);
+                ctx.lineTo(x, pad.top + plotH);
+                if (lon === 0) {
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+                } else {
+                    ctx.setLineDash([]);
+                    ctx.strokeStyle = "rgba(30, 58, 95, 0.5)";
+                }
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = "#94A3B8";
+                ctx.fillText(`${lon}°`, x, pad.top + plotH + 6);
+            });
+            ctx.setLineDash([]);
+
+            // Horizontal Latitude Grid (-90 to 90)
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            [-90, -60, -30, 0, 30, 60, 90].forEach(lat => {
+                const y = yForLat(lat);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(pad.left + plotW, y);
+                if (lat === 0) {
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = "rgba(255, 209, 102, 0.55)";
+                    ctx.lineWidth = 1.2;
+                } else {
+                    ctx.setLineDash([]);
+                    ctx.strokeStyle = "rgba(30, 58, 95, 0.5)";
+                    ctx.lineWidth = 1;
+                }
+                ctx.stroke();
+
+                ctx.fillStyle = lat === 0 ? "#FFD166" : "#94A3B8";
+                ctx.fillText(`${lat}°`, pad.left - 6, y);
+            });
+            ctx.setLineDash([]);
+
+            // Konya Reference Marker
+            const kx = xForLon(KONYA_LON);
+            const ky = yForLat(KONYA_LAT);
+            ctx.beginPath();
+            ctx.arc(kx, ky, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#10b981";
+            ctx.fill();
+            ctx.fillStyle = "#34d399";
+            ctx.font = "9px 'Inter', sans-serif";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.fillText("Konya", kx + 6, ky);
+
+            // Ground Track Data (Antimeridian-safe)
+            const data = records.slice(-220);
+            if (data.length === 0) return;
+
+            ctx.strokeStyle = sat.accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            data.forEach((pt, i) => {
+                const x = xForLon(pt.lon);
+                const y = yForLat(pt.lat);
+                if (i === 0 || Math.abs(pt.lon - data[i - 1].lon) > 180) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+            ctx.stroke();
+
+            // Subtle scatter dots along track
+            ctx.fillStyle = sat.accent + "CC";
+            data.forEach(pt => {
+                ctx.beginPath();
+                ctx.arc(xForLon(pt.lon), yForLat(pt.lat), 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Latest Satellite Position
+            const latest = data[data.length - 1];
+            const lx = xForLon(latest.lon);
+            const ly = yForLat(latest.lat);
+            ctx.beginPath();
+            ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = sat.accent;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.stroke();
         }
 
         /* =====================================================================
@@ -1367,7 +1478,7 @@
                 geoBeamLine.visible = false;
             }
 
-            drawLatChart();
+            drawAllCharts();
             updateLogTable();
         }
 
@@ -1412,6 +1523,7 @@
             document.getElementById("legend-sat-dot").style.backgroundColor = sat.accent;
             document.getElementById("legend-sat-name").textContent = sat.name;
             document.getElementById("chart-dot").style.backgroundColor = sat.accent;
+            document.getElementById("gt-dot").style.backgroundColor = sat.accent;
             document.getElementById("chart-meta").textContent =
                 sat.orbitShort === "GEO"
                     ? `Boylam: 42°D | T ≈ 24 sa`
@@ -1425,7 +1537,6 @@
                 sat.orbitShort === "GEO" ? "23s 56d" : `${sat.periodMin} dk`;
             document.getElementById("profile-inc").textContent = `${sat.inclination}°`;
 
-            // Switch 3D Model, Trail Color & GEO Elements
             setActiveSatelliteModel(satKey);
             if (trailLine) trailLine.material.color.setHex(sat.accentHex);
             if (geoRingLine) geoRingLine.visible = (sat.orbitShort === "GEO");
@@ -1494,7 +1605,7 @@
             document.getElementById("log-badge").textContent = "0 kayıt";
             document.getElementById("log-tbody").innerHTML =
                 `<tr><td colspan="8" class="py-4 text-center text-slate-400 font-sans">Yeni veri bekleniyor...</td></tr>`;
-            drawLatChart();
+            drawAllCharts();
             if (!silent) showToast("Yörünge izi ve kayıt geçmişi temizlendi.", "#f43f5e");
         }
 
@@ -1535,7 +1646,7 @@
 
             initThreeJS();
             animate3D();
-            drawLatChart();
+            drawAllCharts();
 
             fetchTelemetry();
             restartTimer();
